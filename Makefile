@@ -20,8 +20,8 @@ SOURCES  = $(wildcard $(SRC_DIR)/*.c)
 OBJECTS  = $(SOURCES:$(SRC_DIR)/%.c=$(BUILD)/%.o)
 
 # Test sources
-TEST_SOURCES = tests/test_basic.c tests/test_db.c tests/test_ledger.c tests/test_runner.c
-TEST_CORE_SRC = src/core/db.c src/core/ledger.c
+TEST_SOURCES = tests/test_basic.c tests/test_db.c tests/test_ledger.c tests/test_http.c tests/test_runner.c
+TEST_CORE_SRC = src/core/db.c src/core/ledger.c src/core/json.c src/core/http.c
 TEST_OBJECTS = $(TEST_CORE_SRC:src/core/%.c=$(BUILD)/%.o)
 
 # Targets

@@ -6,7 +6,7 @@
 
 #include "db.h"
 #include "ledger.h"
-#include "api.h"
+#include "http.h"
 #include "config.h"
 
 #define DEFAULT_DB_PATH "/var/lib/payments-core/ledger.db"
@@ -14,15 +14,15 @@
 #define DEFAULT_API_PORT 3000
 
 /* Global context for signal handlers */
-static api_context *g_api_ctx = NULL;
+static http_server *g_http_srv = NULL;
 static db_context *g_db_ctx = NULL;
 
 /* Signal handler for graceful shutdown */
 static void signal_handler(int sig) {
     if (sig == SIGTERM || sig == SIGINT) {
         fprintf(stderr, "\nReceived signal %d, shutting down...\n", sig);
-        if (g_api_ctx) {
-            api_stop(g_api_ctx);
+        if (g_http_srv) {
+            http_stop(g_http_srv);
         }
         if (g_db_ctx) {
             db_close(g_db_ctx);
@@ -81,15 +81,15 @@ int main(int argc, char *argv[]) {
     }
     printf("✓ Migrations completed (v%d)\n", db_version(g_db_ctx));
 
-    /* Start API server */
-    printf("Starting API server on port %d...\n", port);
-    g_api_ctx = api_start(port, g_db_ctx);
-    if (!g_api_ctx) {
-        fprintf(stderr, "Failed to start API server\n");
+    /* Start HTTP server */
+    printf("Starting HTTP server on port %d...\n", port);
+    g_http_srv = http_start(port, g_db_ctx);
+    if (!g_http_srv) {
+        fprintf(stderr, "Failed to start HTTP server\n");
         db_close(g_db_ctx);
         return 1;
     }
-    printf("✓ API server running at http://localhost:%d\n", port);
+    printf("✓ HTTP server running at http://localhost:%d\n", port);
 
     printf("\nPress Ctrl+C to shutdown\n");
 

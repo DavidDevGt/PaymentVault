@@ -26,6 +26,16 @@ extern void test_month_summary(void);
 extern void test_list_transactions(void);
 extern void test_list_with_filter(void);
 
+/* test_http.c */
+extern void test_json_builder(void);
+extern void test_json_parser(void);
+extern void test_api_health(void);
+extern void test_api_get_balance(void);
+extern void test_api_create_transaction(void);
+extern void test_api_list_transactions(void);
+extern void test_api_404_not_found(void);
+extern void test_api_bad_request(void);
+
 int main() {
     printf("\n");
     printf("╔════════════════════════════════════════════════════════════╗\n");
@@ -54,6 +64,16 @@ int main() {
     test_month_summary();
     test_list_transactions();
     test_list_with_filter();
+
+    printf("\n--- HTTP API TESTS ---\n\n");
+    test_json_builder();
+    test_json_parser();
+    test_api_health();
+    test_api_get_balance();
+    test_api_create_transaction();
+    test_api_list_transactions();
+    test_api_404_not_found();
+    test_api_bad_request();
 
     printf("\n");
     printf("╔════════════════════════════════════════════════════════════╗\n");
