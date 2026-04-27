@@ -31,7 +31,7 @@ recurring_list batch_get_due_payments(db_context *ctx);
 int batch_process_daily(db_context *ctx);
 
 /* Update next run date for a recurring payment */
-int batch_update_next_run(db_context *ctx, int recurring_id, const char *next_date);
+int batch_update_next_run(db_context *ctx, int recurring_id, const char *frequency);
 
 /* Free recurring list */
 void batch_free_list(recurring_list *list);

@@ -162,10 +162,8 @@ int batch_process_daily(db_context *ctx) {
             created++;
             fprintf(stderr, "Created transaction #%d from recurring payment #%d\n", tx_id, p->id);
 
-            /* Update next run date */
-            char next_run[32];
-            calculate_next_run(p, next_run, sizeof(next_run));
-            batch_update_next_run(ctx, p->id, next_run);
+            /* Update next run date using frequency */
+            batch_update_next_run(ctx, p->id, p->frequency);
         } else {
             fprintf(stderr, "Error: Failed to create transaction from recurring payment #%d\n", p->id);
         }
@@ -175,11 +173,33 @@ int batch_process_daily(db_context *ctx) {
     return created;
 }
 
-int batch_update_next_run(db_context *ctx, int recurring_id, const char *next_date) {
-    if (!ctx || !ctx->handle || recurring_id <= 0 || !next_date) {
+int batch_update_next_run(db_context *ctx, int recurring_id, const char *frequency) {
+    if (!ctx || !ctx->handle || recurring_id <= 0 || !frequency) {
         fprintf(stderr, "Error: Invalid parameters for batch_update_next_run\n");
         return -1;
     }
+
+    /* Calculate next run date based on frequency */
+    time_t now = time(NULL);
+    struct tm tm_info = *localtime(&now);
+
+    if (strcmp(frequency, "daily") == 0) {
+        tm_info.tm_mday++;
+    } else if (strcmp(frequency, "weekly") == 0) {
+        tm_info.tm_mday += 7;
+    } else if (strcmp(frequency, "biweekly") == 0) {
+        tm_info.tm_mday += 14;
+    } else if (strcmp(frequency, "monthly") == 0) {
+        tm_info.tm_mon++;
+    } else if (strcmp(frequency, "quarterly") == 0) {
+        tm_info.tm_mon += 3;
+    } else if (strcmp(frequency, "yearly") == 0) {
+        tm_info.tm_year++;
+    }
+
+    mktime(&tm_info);
+    char next_date[32];
+    strftime(next_date, sizeof(next_date), "%Y-%m-%d", &tm_info);
 
     sqlite3_stmt *stmt;
     const char *query = "UPDATE recurring_payments SET next_run = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?;";
@@ -190,7 +210,7 @@ int batch_update_next_run(db_context *ctx, int recurring_id, const char *next_da
         return -1;
     }
 
-    sqlite3_bind_text(stmt, 1, next_date, -1, SQLITE_STATIC);
+    sqlite3_bind_text(stmt, 1, next_date, -1, SQLITE_TRANSIENT);
     sqlite3_bind_int(stmt, 2, recurring_id);
 
     rc = sqlite3_step(stmt);

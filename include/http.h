@@ -38,6 +38,9 @@ void http_stop(http_server *srv);
 /* Handle a single HTTP request (for testing) */
 http_response *http_handle_request(db_context *db, const http_request *req);
 
+/* Process all pending connections (call in main event loop) */
+void http_process_connections(http_server *srv);
+
 /* Free HTTP response */
 void http_free_response(http_response *resp);
 

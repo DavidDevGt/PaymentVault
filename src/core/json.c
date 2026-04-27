@@ -235,11 +235,19 @@ char *json_get_string_value(json_parser *jp, const char *key) {
     size_t length = 0;
     const char *end = pos;
 
-    /* Find closing quote (simple, not handling escaped quotes) */
-    while (*end && *end != '"') {
-        if (*end == '\\') end++;  /* Skip escape char */
-        end++;
-        length++;
+    /* Find closing quote, handling escapes properly */
+    while (*end) {
+        if (*end == '\\' && *(end + 1)) {
+            /* Escaped character - skip both */
+            end += 2;
+            length += 2;
+        } else if (*end == '"') {
+            /* Found closing quote */
+            break;
+        } else {
+            end++;
+            length++;
+        }
     }
 
     if (*end != '"') return NULL;
@@ -247,7 +255,27 @@ char *json_get_string_value(json_parser *jp, const char *key) {
     char *value = malloc(length + 1);
     if (!value) return NULL;
 
-    strncpy(value, pos, length);
+    /* Copy while processing escapes */
+    char *dst = value;
+    const char *src = pos;
+    while (*src && *src != '"') {
+        if (*src == '\\' && *(src + 1)) {
+            /* Handle common escapes */
+            switch (*(src + 1)) {
+                case 'n': *dst++ = '\n'; src += 2; break;
+                case 't': *dst++ = '\t'; src += 2; break;
+                case 'r': *dst++ = '\r'; src += 2; break;
+                case 'b': *dst++ = '\b'; src += 2; break;
+                case 'f': *dst++ = '\f'; src += 2; break;
+                case '"': *dst++ = '"'; src += 2; break;
+                case '\\': *dst++ = '\\'; src += 2; break;
+                default: *dst++ = *src++; break;
+            }
+        } else {
+            *dst++ = *src++;
+        }
+    }
+    *dst = '\0';
     value[length] = '\0';
     return value;
 }
