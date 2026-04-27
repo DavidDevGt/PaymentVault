@@ -1,0 +1,33 @@
+# Build artifacts
+build/
+*.o
+*.a
+*.so
+*.out
+
+# Binaries
+payments-core
+test-runner
+tests/test-*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database (dev only)
+*.db
+*.db-journal
+
+# Dependencies
+/lua-5.4.*/
+/civetweb-*/
