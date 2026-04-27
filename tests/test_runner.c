@@ -44,6 +44,14 @@ extern void test_transaction_validation_valid(void);
 extern void test_transaction_validation_invalid_amount(void);
 extern void test_transaction_validation_missing_fields(void);
 
+/* test_export.c */
+extern void test_export_csv(void);
+extern void test_export_json(void);
+extern void test_batch_create_recurring(void);
+extern void test_batch_get_due_payments(void);
+extern void test_batch_process_daily(void);
+extern void test_batch_update_next_run(void);
+
 int main() {
     printf("\n");
     printf("╔════════════════════════════════════════════════════════════╗\n");
@@ -90,6 +98,14 @@ int main() {
     test_transaction_validation_valid();
     test_transaction_validation_invalid_amount();
     test_transaction_validation_missing_fields();
+
+    printf("\n--- EXPORT & BATCH TESTS ---\n\n");
+    test_export_csv();
+    test_export_json();
+    test_batch_create_recurring();
+    test_batch_get_due_payments();
+    test_batch_process_daily();
+    test_batch_update_next_run();
 
     printf("\n");
     printf("╔════════════════════════════════════════════════════════════╗\n");
