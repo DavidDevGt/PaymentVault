@@ -36,6 +36,14 @@ extern void test_api_list_transactions(void);
 extern void test_api_404_not_found(void);
 extern void test_api_bad_request(void);
 
+/* test_config.c */
+extern void test_config_context_creation(void);
+extern void test_config_get_categories(void);
+extern void test_config_get_budget(void);
+extern void test_transaction_validation_valid(void);
+extern void test_transaction_validation_invalid_amount(void);
+extern void test_transaction_validation_missing_fields(void);
+
 int main() {
     printf("\n");
     printf("╔════════════════════════════════════════════════════════════╗\n");
@@ -74,6 +82,14 @@ int main() {
     test_api_list_transactions();
     test_api_404_not_found();
     test_api_bad_request();
+
+    printf("\n--- CONFIGURATION TESTS ---\n\n");
+    test_config_context_creation();
+    test_config_get_categories();
+    test_config_get_budget();
+    test_transaction_validation_valid();
+    test_transaction_validation_invalid_amount();
+    test_transaction_validation_missing_fields();
 
     printf("\n");
     printf("╔════════════════════════════════════════════════════════════╗\n");
