@@ -187,6 +187,74 @@ transaction_list ledger_list_transactions(db_context *ctx,
     return list;
 }
 
+int ledger_delete_transaction(db_context *ctx, int tx_id) {
+    if (!ctx || !ctx->handle || tx_id <= 0) {
+        fprintf(stderr, "Error: Invalid parameters for ledger_delete_transaction\n");
+        return -1;
+    }
+
+    sqlite3_stmt *stmt;
+    const char *query = "UPDATE transactions SET is_deleted = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?;";
+
+    int rc = sqlite3_prepare_v2(ctx->handle, query, -1, &stmt, NULL);
+    if (rc != SQLITE_OK) {
+        fprintf(stderr, "SQL error: %s\n", sqlite3_errmsg(ctx->handle));
+        return -1;
+    }
+
+    sqlite3_bind_int(stmt, 1, tx_id);
+    rc = sqlite3_step(stmt);
+
+    if (rc != SQLITE_DONE) {
+        fprintf(stderr, "SQL execution error: %s\n", sqlite3_errmsg(ctx->handle));
+        sqlite3_finalize(stmt);
+        return -1;
+    }
+
+    int changes = sqlite3_changes(ctx->handle);
+    sqlite3_finalize(stmt);
+    return changes;
+}
+
+int ledger_update_transaction(db_context *ctx, const ledger_transaction *tx) {
+    if (!ctx || !ctx->handle || !tx || tx->id <= 0) {
+        fprintf(stderr, "Error: Invalid parameters for ledger_update_transaction\n");
+        return -1;
+    }
+
+    sqlite3_stmt *stmt;
+    const char *query =
+        "UPDATE transactions SET amount = ?, category = ?, type = ?, "
+        "description = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?;";
+
+    int rc = sqlite3_prepare_v2(ctx->handle, query, -1, &stmt, NULL);
+    if (rc != SQLITE_OK) {
+        fprintf(stderr, "SQL error: %s\n", sqlite3_errmsg(ctx->handle));
+        return -1;
+    }
+
+    sqlite3_bind_double(stmt, 1, tx->amount);
+    sqlite3_bind_text(stmt, 2, tx->category, -1, SQLITE_STATIC);
+    sqlite3_bind_text(stmt, 3,
+                      tx->type == TX_INCOME ? "income" :
+                      tx->type == TX_EXPENSE ? "expense" : "adjustment",
+                      -1, SQLITE_STATIC);
+    sqlite3_bind_text(stmt, 4, tx->description, -1, SQLITE_STATIC);
+    sqlite3_bind_int(stmt, 5, tx->id);
+
+    rc = sqlite3_step(stmt);
+
+    if (rc != SQLITE_DONE) {
+        fprintf(stderr, "SQL execution error: %s\n", sqlite3_errmsg(ctx->handle));
+        sqlite3_finalize(stmt);
+        return -1;
+    }
+
+    int changes = sqlite3_changes(ctx->handle);
+    sqlite3_finalize(stmt);
+    return changes;
+}
+
 void ledger_free_list(transaction_list *list) {
     if (!list) return;
     if (list->transactions) {

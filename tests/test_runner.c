@@ -1,0 +1,65 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+/* Forward declarations of test functions from other files */
+
+/* test_basic.c */
+extern void test_db_context_creation(void);
+extern void test_db_schema_migration(void);
+
+/* test_db.c */
+extern void test_db_initialization(void);
+extern void test_schema_tables(void);
+extern void test_schema_indices(void);
+extern void test_transaction_count(void);
+extern void test_foreign_keys_enabled(void);
+extern void test_wal_mode_enabled(void);
+extern void test_version(void);
+
+/* test_ledger.c */
+extern void test_insert_transaction(void);
+extern void test_insert_income(void);
+extern void test_multiple_transactions(void);
+extern void test_delete_transaction(void);
+extern void test_update_transaction(void);
+extern void test_month_summary(void);
+extern void test_list_transactions(void);
+extern void test_list_with_filter(void);
+
+int main() {
+    printf("\n");
+    printf("╔════════════════════════════════════════════════════════════╗\n");
+    printf("║        PAYMENTS-CORE TEST SUITE                           ║\n");
+    printf("╚════════════════════════════════════════════════════════════╝\n");
+
+    printf("\n--- BASIC TESTS ---\n\n");
+    test_db_context_creation();
+    test_db_schema_migration();
+
+    printf("\n--- DATABASE LAYER TESTS ---\n\n");
+    test_db_initialization();
+    test_schema_tables();
+    test_schema_indices();
+    test_transaction_count();
+    test_foreign_keys_enabled();
+    test_wal_mode_enabled();
+    test_version();
+
+    printf("\n--- LEDGER LAYER TESTS ---\n\n");
+    test_insert_transaction();
+    test_insert_income();
+    test_multiple_transactions();
+    test_delete_transaction();
+    test_update_transaction();
+    test_month_summary();
+    test_list_transactions();
+    test_list_with_filter();
+
+    printf("\n");
+    printf("╔════════════════════════════════════════════════════════════╗\n");
+    printf("║        ✓ ALL TESTS PASSED!                               ║\n");
+    printf("╚════════════════════════════════════════════════════════════╝\n");
+    printf("\n");
+
+    return 0;
+}

@@ -20,8 +20,9 @@ SOURCES  = $(wildcard $(SRC_DIR)/*.c)
 OBJECTS  = $(SOURCES:$(SRC_DIR)/%.c=$(BUILD)/%.o)
 
 # Test sources
-TEST_SOURCES = $(wildcard tests/test_*.c)
-TEST_OBJECTS = $(filter-out $(BUILD)/main.o, $(OBJECTS))
+TEST_SOURCES = tests/test_basic.c tests/test_db.c tests/test_ledger.c tests/test_runner.c
+TEST_CORE_SRC = src/core/db.c src/core/ledger.c
+TEST_OBJECTS = $(TEST_CORE_SRC:src/core/%.c=$(BUILD)/%.o)
 
 # Targets
 TARGET   = payments-core
@@ -48,9 +49,9 @@ test: $(TEST_BIN)
 	@./$(TEST_BIN)
 
 # Build test runner
-$(TEST_BIN): $(TEST_SOURCES) $(TEST_OBJECTS)
+$(TEST_BIN): $(TEST_OBJECTS) $(TEST_SOURCES)
 	@echo "Building test runner..."
-	@$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+	@$(CC) $(CFLAGS) -o $@ $(TEST_SOURCES) $(TEST_OBJECTS) $(LDFLAGS)
 	@echo "✓ Test runner built"
 
 # Clean build artifacts

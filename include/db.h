@@ -22,4 +22,13 @@ int db_migrate(db_context *ctx);
 /* Get database version */
 int db_version(db_context *ctx);
 
+/* Execute simple SQL (no return values) */
+int db_exec_simple(db_context *ctx, const char *sql);
+
+/* Get total transaction count */
+int db_get_transaction_count(db_context *ctx);
+
+/* Get database file size in bytes */
+long db_get_file_size(db_context *ctx);
+
 #endif /* DB_H */

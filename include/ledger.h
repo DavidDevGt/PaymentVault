@@ -54,6 +54,12 @@ transaction_list ledger_list_transactions(db_context *ctx,
                                           int limit,
                                           int offset);
 
+/* Update transaction (soft update) */
+int ledger_update_transaction(db_context *ctx, const ledger_transaction *tx);
+
+/* Delete transaction (soft delete) */
+int ledger_delete_transaction(db_context *ctx, int tx_id);
+
 /* Free transaction list */
 void ledger_free_list(transaction_list *list);
 

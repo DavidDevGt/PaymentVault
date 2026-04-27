@@ -145,3 +145,65 @@ int db_version(db_context *ctx) {
     sqlite3_finalize(stmt);
     return version;
 }
+
+/* Internal helper: execute simple SQL with no return values */
+int db_exec_simple(db_context *ctx, const char *sql) {
+    if (!ctx || !ctx->handle || !sql) {
+        fprintf(stderr, "Error: Invalid parameters for db_exec_simple\n");
+        return 1;
+    }
+
+    char *err_msg = 0;
+    int rc = sqlite3_exec(ctx->handle, sql, NULL, NULL, &err_msg);
+
+    if (rc != SQLITE_OK) {
+        fprintf(stderr, "SQL error: %s\n", err_msg);
+        sqlite3_free(err_msg);
+        return 1;
+    }
+
+    return 0;
+}
+
+/* Get total transaction count */
+int db_get_transaction_count(db_context *ctx) {
+    if (!ctx || !ctx->handle) {
+        fprintf(stderr, "Error: Invalid database context\n");
+        return 0;
+    }
+
+    sqlite3_stmt *stmt;
+    const char *query = "SELECT COUNT(*) FROM transactions WHERE is_deleted = 0;";
+
+    int rc = sqlite3_prepare_v2(ctx->handle, query, -1, &stmt, NULL);
+    if (rc != SQLITE_OK) {
+        fprintf(stderr, "SQL error: %s\n", sqlite3_errmsg(ctx->handle));
+        return 0;
+    }
+
+    int count = 0;
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        count = sqlite3_column_int(stmt, 0);
+    }
+
+    sqlite3_finalize(stmt);
+    return count;
+}
+
+/* Get database file size in bytes */
+long db_get_file_size(db_context *ctx) {
+    if (!ctx) {
+        return 0;
+    }
+
+    FILE *fp = fopen(ctx->path, "rb");
+    if (!fp) {
+        return 0;
+    }
+
+    fseek(fp, 0, SEEK_END);
+    long size = ftell(fp);
+    fclose(fp);
+
+    return size;
+}
