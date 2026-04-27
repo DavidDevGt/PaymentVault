@@ -1,0 +1,32 @@
+[Unit]
+Description=PAYMENTS-CORE - Personal Payment Tracking System
+Documentation=man:payments-core(1) file:///usr/share/doc/payments-core/README.md
+After=network.target
+Wants=payments-batch.timer
+
+[Service]
+Type=simple
+User=payments
+Group=payments
+WorkingDirectory=/var/lib/payments-core
+ExecStart=/usr/local/bin/payments-core --port 3000 --db /var/lib/payments-core/ledger.db --config /etc/payments-core
+
+# Process management
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=payments-core
+
+# Security
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/payments-core
+
+# Performance
+Nice=0
+CPUSchedulingPolicy=other
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,22 @@
+[Unit]
+Description=PAYMENTS-CORE Daily Batch Processing
+Documentation=man:payments-core(1)
+PartOf=payments-core.service
+After=payments-core.service
+
+[Service]
+Type=oneshot
+User=payments
+Group=payments
+ExecStart=/usr/bin/curl -s -X POST http://localhost:3000/api/v1/batch/daily
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=payments-batch
+
+# Timeout (batch should complete within 30 seconds)
+TimeoutStartSec=30
+
+[Install]
+WantedBy=multi-user.target

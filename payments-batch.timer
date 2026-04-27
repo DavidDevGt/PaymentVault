@@ -1,0 +1,18 @@
+[Unit]
+Description=Daily Batch Processing for PAYMENTS-CORE
+Documentation=man:payments-core(1)
+Requires=payments-batch.service
+
+[Timer]
+# Run daily at 3:00 AM
+OnCalendar=daily
+OnCalendar=*-*-* 03:00:00
+
+# Randomize start time to avoid simultaneous execution
+RandomizedDelaySec=300
+
+# If the system was off at the scheduled time, run it as soon as possible
+Persistent=true
+
+[Install]
+WantedBy=timers.target
